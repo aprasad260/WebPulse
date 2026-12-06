@@ -1,0 +1,25 @@
+How CDNs Work
+
+A Content Delivery Network (CDN) is a group of servers distributed across different geographical locations.
+
+How a CDN works:
+
+1. A user requests a website or resource.
+2. The request is directed to a nearby CDN server.
+3. If the resource is cached, the CDN delivers it directly.
+4. If the resource is not cached, the CDN retrieves it from the origin server.
+5. The resource is cached for future requests.
+
+Benefits of CDNs:
+
+- Faster website loading.
+- Reduced latency.
+- Lower load on origin servers.
+- Improved availability.
+- Better user experience.
+
+Example:
+When a user in India visits a website hosted in the USA, a CDN can deliver images and other resources from a nearby server instead of fetching everything from the USA.
+
+Conclusion:
+CDNs improve website performance by delivering content from servers closer to users.

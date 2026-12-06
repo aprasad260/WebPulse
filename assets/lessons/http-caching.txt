@@ -1,0 +1,35 @@
+HTTP Caching
+
+HTTP caching stores copies of web resources so they can be reused instead of downloaded repeatedly.
+
+How HTTP caching works:
+
+1. A browser requests a resource from a server.
+2. The server sends the resource along with caching headers.
+3. The browser stores the resource according to the caching rules.
+4. When the resource is requested again, the browser checks whether the cached copy can be reused.
+5. If validation is required, the browser checks with the server before using the cached resource.
+
+Important HTTP caching headers:
+
+1. Cache-Control
+Defines how long a resource can be cached and who can cache it.
+
+2. Expires
+Specifies the date and time when a cached resource expires.
+
+3. ETag
+Provides a version identifier for a resource.
+
+4. Last-Modified
+Indicates when a resource was last changed.
+
+Benefits:
+
+- Faster page loading.
+- Reduced network traffic.
+- Lower server workload.
+- Better user experience.
+
+Conclusion:
+HTTP caching improves web performance by reusing stored resources and reducing unnecessary network requests.

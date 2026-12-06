@@ -1,0 +1,24 @@
+TCP Congestion Control
+
+TCP congestion control prevents too much data from entering the network at once.
+
+1. Slow Start
+TCP initially sends a small amount of data and gradually increases the transmission rate.
+
+2. Congestion Avoidance
+TCP increases its sending rate more carefully to avoid overloading the network.
+
+3. Fast Retransmit
+TCP retransmits a missing packet when it receives repeated duplicate acknowledgements.
+
+4. Fast Recovery
+TCP reduces its sending rate after packet loss but avoids returning completely to the initial slow-start stage in applicable cases.
+
+Benefits:
+- Reduces network congestion.
+- Improves reliable data transmission.
+- Helps prevent packet loss.
+- Maintains efficient network performance.
+
+Conclusion:
+TCP congestion control adjusts data transmission according to network conditions to provide reliable communication.

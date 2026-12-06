@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebPulse – Network-aware learning</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>WebPulse</h1>
+  <div class="chips">
+    <span id="chipOnline" class="chip">Online</span>
+    <span id="chipLat" class="chip">Latency: measuring…</span>
+    <span id="chipQ" class="chip">Quality: –</span>
+    <span id="chipNet" class="chip">Browser API: –</span>
+    <span id="chipSim" class="chip sim">Simulated: –</span>
+  </div>
+</header>
+
+<div id="alert" class="alert ok" role="status">Network looks stable.</div>
+
+<main>
+  <section>
+    <h2>Your courses</h2>
+    <div id="courses" class="grid"></div>
+    <h2>Learning resources</h2>
+    <ul id="resources" class="list"></ul>
+    <div id="lessonViewer" class="panel" hidden>
+    <h2 id="lessonTitle">Lesson</h2>
+    <pre id="lessonContent" class="lesson-content"></pre>
+    <button id="closeLesson" type="button">Close lesson</button>
+    </div>
+    <h2>Recent activity</h2>
+    <ul id="recent" class="list"><li>Completed “HTTP basics” quiz</li><li>Started “Networking Fundamentals”</li></ul>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <h2>Network simulator</h2>
+      <p class="note">Adds simulated delay, failures and bandwidth limits on top of your real connection. Every request goes through one fetch wrapper.</p>
+      <div class="seg" id="modes">
+        <button data-m="good" class="on">Good</button>
+        <button data-m="slow">Slow</button>
+        <button data-m="degrading">Degrading</button>
+      </div>
+      <label>Added latency <output id="oLat"></output><input id="sLat" type="range" min="0" max="2000" step="10"></label>
+      <label>Request failures <output id="oFail"></output><input id="sFail" type="range" min="0" max="50" step="1"></label>
+      <label>Bandwidth <output id="oBw"></output><input id="sBw" type="range" min="100" max="10000" step="100"></label>
+    </div>
+
+    <div class="panel">
+      <h2>Prediction and adaptation</h2>
+      <label class="row"><input id="adaptive" type="checkbox" checked> WebPulse adaptation on</label>
+      <label class="row">Warn above (ms) <input id="cWarn" type="number" min="50" step="50"></label>
+      <label class="row">Consecutive readings <input id="cNeed" type="number" min="1" max="10"></label>
+      <label class="row">Rising trend (ms per reading) <input id="cRise" type="number" min="1" step="5"></label>
+      <h3>Live activity log</h3>
+      <ul id="log" class="log"></ul>
+    </div>
+  </aside>
+</main>
+
+<section class="charts">
+  <h2>Performance dashboard</h2>
+  <div class="cgrid">
+    <div class="cbox"><canvas id="cLat"></canvas></div>
+    <div class="cbox"><canvas id="cRate"></canvas></div>
+    <div class="cbox"><canvas id="cLoad"></canvas></div>
+    <div class="cbox"><canvas id="cData"></canvas></div>
+  </div>
+  <div class="panel">
+    <h2>Benchmark: normal vs WebPulse (simulated)</h2>
+    <p class="note">Runs 20 page visits under the same degrading conditions (same random seed) twice: once without adaptation, once with it. Both runs use the same fetch wrapper and the same prediction code. The baseline reloads everything on every visit; WebPulse reuses cached copies once degradation is predicted. This is a SIMULATION: network delay, failures and bandwidth are modelled and the waits are compressed so the test finishes in seconds. File sizes are the real sizes of the files in /assets, and the numbers are computed from this run, not hardcoded. Visits that need no critical request (everything reused) count as 0 ms, which is listed in the table. It is not a measurement of a real network.</p>
+    <button id="bBtn">Run benchmark</button>
+    <div id="bOut"></div>
+    <div class="cgrid"><div class="cbox short"><canvas id="cBenchT"></canvas></div><div class="cbox short"><canvas id="cBenchD"></canvas></div></div>
+  </div>
+  <p class="note">Offline: the service worker caches the app files, course images and lessons after the first visit (needs localhost or HTTPS; reload once so it takes control). Chart.js is loaded from a CDN, so load the page once online before testing offline. Browsers may delete cached data under storage pressure, and the Network Information API is not available in Safari or Firefox.</p>
+</section>
+</body>
+</html>
