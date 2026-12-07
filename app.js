@@ -29,12 +29,40 @@ const sim = { mode: PRESETS[savedMode] ? savedMode : 'good', ...PRESETS.good, t0
 if (PRESETS[sim.mode]) Object.assign(sim, PRESETS[sim.mode]);
 const stats = { ok: 0, fail: 0, times: {}, bytes: {}, hits: 0 };
 
+const sessionEvents = [];
+
 function log(msg, cls = '') {
+  const timestamp = new Date();
+
+  // Save event for the Network Health Report
+  sessionEvents.push({
+    time: timestamp.toISOString(),
+    message: msg,
+    type: cls || 'info'
+  });
+
+  // Display event in the dashboard activity log
   const li = document.createElement('li');
   li.className = cls;
-  li.textContent = new Date().toLocaleTimeString() + '  ' + msg;
+  li.textContent = timestamp.toLocaleTimeString() + '  ' + msg;
+
   $('log').prepend(li);
-  while ($('log').children.length > 40) $('log').lastChild.remove();
+
+  // Keep only the latest 40 events visible
+  while ($('log').children.length > 40) {
+    $('log').lastChild.remove();
+  }
+}
+
+  const li = document.createElement('li');
+  li.className = cls;
+  li.textContent = timestamp.toLocaleTimeString() + '  ' + msg;
+
+  $('log').prepend(li);
+
+  while ($('log').children.length > 40) {
+    $('log').lastChild.remove();
+  }
 }
 
 /* ========== 1. The common fetch wrapper ========== */
@@ -454,17 +482,66 @@ document.addEventListener('DOMContentLoaded', () => {
   const num = (id, key, min, max, def) => $(id).onchange = e => { cfg[key] = Math.min(max, Math.max(min, +e.target.value || def)); e.target.value = cfg[key]; save('cfg', cfg); log(`Threshold updated: ${key} = ${cfg[key]}`); };
   num('cWarn', 'warn', 50, 5000, 400); num('cNeed', 'need', 1, 10, 3); num('cRise', 'rise', 1, 500, 25);
 
-  $('bBtn').onclick = runBench;
-  $('courses').onclick = e => { const i = e.target.dataset.c; if (i) { track('continue:' + COURSES[i].t); addRecent('Continued “' + COURSES[i].t + '”'); } };
-  $('resources').onclick = e => { const i = e.target.dataset.r; if (i) openResource(+i); };
-  $('resources').onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.r) openResource(+e.target.dataset.r); };
-  $('closeLesson').onclick = () => {
+$('bBtn').onclick = runBench;
+
+$('courses').onclick = e => {
+  const i = e.target.dataset.c;
+  if (i) {
+    track('continue:' + COURSES[i].t);
+    addRecent('Continued “' + COURSES[i].t + '”');
+  }
+};
+
+$('resources').onclick = e => {
+  const i = e.target.dataset.r;
+  if (i) openResource(+i);
+};
+
+$('resources').onkeydown = e => {
+  if (e.key === 'Enter' && e.target.dataset.r) {
+    openResource(+e.target.dataset.r);
+  }
+};
+
+$('closeLesson').onclick = () => {
   $('lessonViewer').hidden = true;
 };
-  window.addEventListener('offline', () => log('Browser went offline, serving cached content', 'warn'));
-  window.addEventListener('online', () => log('Back online', 'ok'));
 
-  const c = navigator.connection;                       // Network Information API (Chromium only)
+// NEW: Export Network Health Report
+$('exportReport').onclick = () => {
+  const report = {
+    title: 'WebPulse Network Health Report',
+    generatedAt: new Date().toLocaleString(),
+    totalEvents: sessionEvents.length,
+    events: sessionEvents
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(report, null, 2)],
+    { type: 'application/json' }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+
+  a.href = url;
+  a.download = 'WebPulse-Network-Health-Report.json';
+
+  document.body.appendChild(a);
+ a.click();
+a.remove();
+
+setTimeout(() => URL.revokeObjectURL(url), 1000);
+  log('Network Health Report exported successfully', 'ok');
+};
+
+window.addEventListener('offline', () =>
+  log('Browser went offline, serving cached content', 'warn')
+);
+
+window.addEventListener('online', () => log('Back online', 'ok'));
+
+const c = navigator.connection;                     // Network Information API (Chromium only)
   $('chipNet').textContent = c ? `Browser API: ${c.effectiveType}, ${c.downlink} Mbps, rtt ${c.rtt} ms` : 'Browser API: not supported here';
 
   setInterval(() => {                                   // "Degrading" mode ramps up over 40 seconds
