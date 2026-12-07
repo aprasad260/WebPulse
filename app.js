@@ -54,16 +54,7 @@ function log(msg, cls = '') {
   }
 }
 
-  const li = document.createElement('li');
-  li.className = cls;
-  li.textContent = timestamp.toLocaleTimeString() + '  ' + msg;
-
-  $('log').prepend(li);
-
-  while ($('log').children.length > 40) {
-    $('log').lastChild.remove();
-  }
-}
+ 
 
 /* ========== 1. The common fetch wrapper ========== */
 // Every request goes through here. It makes a REAL fetch (real latency),
